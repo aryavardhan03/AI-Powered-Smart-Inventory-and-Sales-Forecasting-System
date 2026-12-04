@@ -1,0 +1,30 @@
+﻿# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pkl
+*.joblib
+
+# Environment & Secrets
+.env
+.env.local
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+
+# Local Databases & Temp Uploads
+*.db
+*.sqlite3
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Added for Smart Inventory project
+.vscode/
+
+team_upload_bundles/
+backend/.env
+
+*.pem
