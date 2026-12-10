@@ -1,0 +1,394 @@
+﻿@import "tailwindcss";
+
+@layer base {
+  html, body {
+    background-color: #141517;
+    color: #f1f3f5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #31353b;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #454b54;
+  }
+}
+
+@layer components {
+  .strata-card,
+  .bento-card {
+    background-color: #1b1d20;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .strata-card-hover:hover,
+  .bento-card-hover:hover {
+    border-color: rgba(52, 211, 153, 0.35);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48);
+    transform: translateY(-2px);
+  }
+
+  .bento-dark {
+    background-color: #101113;
+    color: #f1f3f5;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .bento-lavender {
+    background: linear-gradient(145deg, #212530 0%, #1d2633 100%);
+    color: #f1f3f5;
+    border: 1px solid rgba(167, 139, 250, 0.26);
+    border-radius: 1.5rem;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+  }
+
+  .bento-hatch {
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(52, 211, 153, 0.18),
+      rgba(52, 211, 153, 0.18) 2px,
+      transparent 2px,
+      transparent 7px
+    );
+  }
+
+  .bento-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    border-radius: 9999px;
+    background-color: #34d399;
+    color: #0b0f0d;
+    padding: 0.5rem 1.05rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition: background-color 0.16s ease, transform 0.12s ease;
+  }
+
+  .bento-pill-btn:hover:not(:disabled) {
+    background-color: #6ee7b7;
+    transform: translateY(-1px);
+  }
+
+  .strata-input {
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background-color: #141517;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #f1f3f5;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  .strata-input::placeholder {
+    color: #6e7681;
+  }
+
+  .strata-input:focus {
+    background-color: #101113;
+    border-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16);
+  }
+
+  .strata-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    background-color: #34d399;
+    padding: 0.55rem 1.15rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #0b0f0d;
+    transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .strata-btn-primary:hover:not(:disabled) {
+    background-color: #6ee7b7;
+  }
+
+  .strata-btn-primary:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .strata-btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .strata-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: #222529;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #e2e6ea;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+  }
+
+  .strata-btn-secondary:hover:not(:disabled) {
+    background-color: #2b2f35;
+    border-color: rgba(52, 211, 153, 0.35);
+  }
+
+  .strata-btn-secondary:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .strata-btn-secondary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+main .bg-white {
+  background-color: #1b1d20 !important;
+}
+
+main .bg-slate-50,
+main .bg-slate-100,
+main .bg-gray-50,
+main .bg-gray-100 {
+  background-color: #222529 !important;
+}
+
+main .text-slate-900,
+main .text-slate-800,
+main .text-gray-900,
+main .text-gray-800 {
+  color: #f1f3f5 !important;
+}
+
+main .text-slate-700,
+main .text-slate-600,
+main .text-gray-700,
+main .text-gray-600 {
+  color: #c2c7cc !important;
+}
+
+main .text-slate-500,
+main .text-slate-400,
+main .text-gray-500,
+main .text-gray-400 {
+  color: #8b929a !important;
+}
+
+main .border-slate-200,
+main .border-slate-100,
+main .border-gray-200,
+main .border-gray-100 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+main .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+main .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+main .bg-emerald-50 {
+  background-color: rgba(52, 211, 153, 0.12) !important;
+}
+
+main .text-emerald-700,
+main .text-emerald-800,
+main .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+main .border-emerald-200 {
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+main .bg-blue-50,
+main .bg-sky-50 {
+  background-color: rgba(56, 189, 248, 0.12) !important;
+}
+
+main .text-blue-700,
+main .text-blue-600,
+main .text-sky-700,
+main .text-sky-600 {
+  color: #7dd3fc !important;
+}
+
+main .border-blue-200,
+main .border-sky-200 {
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+main .bg-amber-50,
+main .bg-yellow-50 {
+  background-color: rgba(251, 191, 36, 0.12) !important;
+}
+
+main .text-amber-700,
+main .text-amber-800,
+main .text-amber-600,
+main .text-yellow-700 {
+  color: #fcd34d !important;
+}
+
+main .border-amber-200,
+main .border-yellow-200 {
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+main .bg-purple-50,
+main .bg-violet-50,
+main .bg-indigo-50 {
+  background-color: rgba(167, 139, 250, 0.12) !important;
+}
+
+main .text-purple-700,
+main .text-purple-600,
+main .text-violet-700,
+main .text-indigo-700,
+main .text-indigo-600 {
+  color: #c4b5fd !important;
+}
+
+main .border-purple-200,
+main .border-violet-200,
+main .border-indigo-200 {
+  border-color: rgba(167, 139, 250, 0.28) !important;
+}
+
+main .bg-rose-50,
+main .bg-red-50 {
+  background-color: rgba(251, 113, 133, 0.12) !important;
+}
+
+main .text-rose-700,
+main .text-rose-800,
+main .text-rose-600,
+main .text-red-700,
+main .text-red-600 {
+  color: #fda4af !important;
+}
+
+main .border-rose-200,
+main .border-red-200 {
+  border-color: rgba(251, 113, 133, 0.28) !important;
+}
+
+main input,
+main select,
+main textarea {
+  background-color: #141517 !important;
+  color: #f1f3f5 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+main input::placeholder,
+main textarea::placeholder {
+  color: #6e7681 !important;
+}
+
+main table thead tr {
+  background-color: #222529 !important;
+}
+
+main table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+}
+
+.recharts-cartesian-grid line {
+  stroke: rgba(255, 255, 255, 0.07) !important;
+}
+
+.recharts-text {
+  fill: #9ba1a6 !important;
+}
+
+.recharts-bar-rectangle path {
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.recharts-bar-rectangle:hover path {
+  filter: brightness(1.08);
+}
+
+.recharts-default-tooltip {
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 0.9rem !important;
+  background-color: #101113 !important;
+  color: #f1f3f5 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+.recharts-tooltip-label {
+  color: #34d399 !important;
+  font-weight: 600 !important;
+  margin-bottom: 0.25rem !important;
+}
+
+@keyframes strataFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-strata-in {
+  animation: strataFadeIn 0.24s ease-out both;
+}
+
+@media print {
+  aside,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .strata-card,
+  .bento-card {
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+}
