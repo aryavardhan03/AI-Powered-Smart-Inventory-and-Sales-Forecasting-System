@@ -1,0 +1,27 @@
+{
+  "pipeline_status": "SUCCESS",
+  "products": {
+    "products_initial": 24,
+    "products_cleaned": 24,
+    "duplicates_removed": 0
+  },
+  "sales": {
+    "sales_initial": 1660,
+    "sales_cleaned": 1642,
+    "duplicates_removed": 18,
+    "invalid_dates_dropped": 0,
+    "null_values_imputed": 12,
+    "anomalies_flagged": 13,
+    "total_revenue": 40672973.24,
+    "total_profit": 13020103.24
+  },
+  "last_run_utc": "2026-12-08T15:31:08.359191+00:00",
+  "output_files": {
+    "cleaned_products": "cleaned_products.csv",
+    "cleaned_sales": "cleaned_sales.csv",
+    "daily_sales_agg": "daily_sales_agg.csv",
+    "monthly_sales_agg": "monthly_sales_agg.csv",
+    "product_performance": "product_performance.csv",
+    "etl_summary": "etl_summary.json"
+  }
+}
