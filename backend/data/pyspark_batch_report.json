@@ -1,0 +1,55 @@
+{
+  "engine": "Pandas Batch Fallback (ModuleNotFoundError)",
+  "records_processed": 1642,
+  "execution_time_ms": 24.12,
+  "category_analytics": [
+    {
+      "category": "Electronics",
+      "transactions": 281,
+      "total_units": 709,
+      "total_revenue": 16548574.3,
+      "total_profit": 3962074.3,
+      "avg_rolling_demand": 2.53
+    },
+    {
+      "category": "Storage",
+      "transactions": 267,
+      "total_units": 1505,
+      "total_revenue": 7516723.54,
+      "total_profit": 2515303.54,
+      "avg_rolling_demand": 5.64
+    },
+    {
+      "category": "Office Furniture",
+      "transactions": 279,
+      "total_units": 707,
+      "total_revenue": 4648839.67,
+      "total_profit": 1685379.67,
+      "avg_rolling_demand": 2.53
+    },
+    {
+      "category": "Accessories",
+      "transactions": 285,
+      "total_units": 1352,
+      "total_revenue": 4359290.09,
+      "total_profit": 1754140.09,
+      "avg_rolling_demand": 4.64
+    },
+    {
+      "category": "Peripherals",
+      "transactions": 255,
+      "total_units": 1512,
+      "total_revenue": 4323111.71,
+      "total_profit": 1898211.71,
+      "avg_rolling_demand": 5.82
+    },
+    {
+      "category": "Networking",
+      "transactions": 275,
+      "total_units": 1286,
+      "total_revenue": 3276433.93,
+      "total_profit": 1204993.93,
+      "avg_rolling_demand": 4.6
+    }
+  ]
+}

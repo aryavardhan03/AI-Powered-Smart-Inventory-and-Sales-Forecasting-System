@@ -1,0 +1,25 @@
+sku,product_name,category,order_count,total_units_sold,total_revenue,total_profit,avg_daily_qty
+SKU-1001,ProBook 15 Laptop,Electronics,67,148,7953203.7,1737203.7,2.21
+SKU-1003,AeroPad 11 Tablet,Electronics,73,171,4321553.78,1072553.78,2.34
+SKU-1002,UltraView 27 4K Monitor,Electronics,69,155,3381374.71,823874.71,2.25
+SKU-1010,Portable 2TB External Drive,Storage,70,376,2560724.13,831124.13,5.37
+SKU-1009,NVMe 1TB Gen4 SSD,Storage,64,392,2486062.47,878862.47,6.12
+SKU-1022,Electric Standing Desk Frame,Office Furniture,80,110,2143292.83,658292.83,1.38
+SKU-1017,Thunderbolt 4 Docking Station,Accessories,71,178,1989786.96,672586.96,2.51
+SKU-1011,Enterprise 8TB NAS HDD,Storage,64,111,1732851.69,456351.69,1.73
+SKU-1008,NoiseCancel Pro Headset,Peripherals,59,260,1394931.33,588931.33,4.41
+SKU-1021,ErgoMesh Executive Chair,Office Furniture,57,110,1295532.03,503532.03,1.93
+SKU-1005,MechKey RGB Keyboard,Peripherals,68,394,1277141.8699999999,548241.87,5.79
+SKU-1019,GaN 100W Fast Charger,Accessories,70,480,1217241.65,521241.65,6.86
+SKU-1014,24-Port Gigabit Switch,Networking,70,122,1185881.4,356281.4,1.74
+SKU-1013,WiFi 6E Mesh Router,Networking,64,145,1135218.08,381218.08,2.27
+SKU-1004,SmartPos Barcode Scanner,Electronics,72,235,892442.11,328442.11,3.26
+SKU-1006,ErgoGlide Wireless Mouse,Peripherals,62,568,834883.04,408883.04,9.16
+SKU-1007,StudioClear 1080p Webcam,Peripherals,66,290,816155.47,352155.47,4.39
+SKU-1023,Dual Monitor Gas Spring Arm,Office Furniture,69,194,755451.09,309251.09,2.81
+SKU-1012,HighSpeed 128GB Flash Pack,Storage,69,626,737085.25,348965.25,9.07
+SKU-1020,Anti-Theft Laptop Backpack,Accessories,79,313,671332.71,327032.71,3.96
+SKU-1016,USB-C Dual Gigabit Adapter,Networking,75,332,551716.27,256236.27,4.43
+SKU-1018,Aluminum Laptop Stand,Accessories,65,381,480928.77,233278.77,5.86
+SKU-1024,LED Task Desk Lamp,Office Furniture,73,293,454563.72,214303.72,4.01
+SKU-1015,Cat6 Shielded Patch Cable 10m,Networking,66,687,403618.18,211258.18,10.41
