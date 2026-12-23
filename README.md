@@ -1,5 +1,7 @@
 # Strata — AI-Powered Smart Inventory & Sales Forecasting System
 
+[![Live App](https://img.shields.io/badge/Live_App-strata--dk.duckdns.org-109878?style=flat-square)](https://strata-dk.duckdns.org) [![API Docs](https://img.shields.io/badge/API_Docs-Swagger_UI-0ea5e9?style=flat-square)](https://strata-dk.duckdns.org/docs) [![Release](https://img.shields.io/badge/Release-v1.0.0-111927?style=flat-square)](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/releases/tag/v1.0.0)
+
 A full-stack retail analytics and inventory platform combining role-based CRUD workflows, a Pandas/PySpark ETL pipeline, Scikit-learn predictive models, a grounded business assistant, and Docker/AWS deployment configurations.
 
 ## Features

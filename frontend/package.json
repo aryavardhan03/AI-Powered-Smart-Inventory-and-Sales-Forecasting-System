@@ -21,5 +21,14 @@
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.0.0",
     "vite": "^6.0.0"
+  },
+  "description": "Strata \u2014 AI-Powered Smart Inventory & Sales Forecasting System (React + Vite + Tailwind CSS v4)",
+  "homepage": "https://strata-dk.duckdns.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System.git"
+  },
+  "bugs": {
+    "url": "https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/issues"
   }
 }
