@@ -1,6 +1,6 @@
 # Strata — AI-Powered Smart Inventory & Sales Forecasting System
 
-[![Live App](https://img.shields.io/badge/Live_App-strata--dk.duckdns.org-109878?style=flat-square)](https://strata-dk.duckdns.org) [![API Docs](https://img.shields.io/badge/API_Docs-Swagger_UI-0ea5e9?style=flat-square)](https://strata-dk.duckdns.org/docs) [![Release](https://img.shields.io/badge/Release-v1.0.0-111927?style=flat-square)](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/releases/tag/v1.0.0)
+[![Live App](https://img.shields.io/badge/Live_App-strata--dk.duckdns.org-109878?style=flat-square)](https://strata-dk.duckdns.org) [![API Docs](https://img.shields.io/badge/API_Docs-Swagger_UI-0ea5e9?style=flat-square)](https://strata-dk.duckdns.org/docs) [![Release](https://img.shields.io/badge/Release-v1.0.0-111927?style=flat-square)](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/releases/tag/v1.0.0) [![CI](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/actions/workflows/ci.yml/badge.svg)](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/actions/workflows/ci.yml)
 
 A full-stack retail analytics and inventory platform combining role-based CRUD workflows, a Pandas/PySpark ETL pipeline, Scikit-learn predictive models, a grounded business assistant, and Docker/AWS deployment configurations.
 
@@ -14,6 +14,67 @@ A full-stack retail analytics and inventory platform combining role-based CRUD w
 - **Machine Learning:** Sales Forecasting (Regression), Demand Classification (High / Medium / Low), and Inventory Anomaly Detection.
 - **Generative AI Assistant:** Grounded Q&A, reorder recommendations, and inventory report generation backed by live database queries (with deterministic local fallback when no external LLM key is configured).
 - **Cloud & Containerization:** `Dockerfile`s, `docker-compose.yml`, `Caddyfile` HTTPS reverse proxy, and AWS scripts for EC2, S3, IAM least privilege, and Lambda CSV validation.
+
+## Application Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Login Screen</strong><br/>
+      <img src="docs/app_screenshots/01-login.png" alt="Strata Login Screen" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Dashboard Overview</strong><br/>
+      <img src="docs/app_screenshots/02-dashboard.png" alt="Strata Dashboard Overview" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Forecasting &amp; ML</strong><br/>
+      <img src="docs/app_screenshots/08-forecasting-ml.png" alt="Strata Forecasting and ML" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>AI Business Assistant</strong><br/>
+      <img src="docs/app_screenshots/09-ai-assistant.png" alt="Strata AI Assistant" width="100%" />
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>View more application screens (Products, Inventory, Sales &amp; Alerts)</strong></summary>
+
+<br/>
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Products Catalog</strong><br/>
+      <img src="docs/app_screenshots/03-products.png" alt="Strata Products Catalog" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Inventory Management</strong><br/>
+      <img src="docs/app_screenshots/04-inventory.png" alt="Strata Inventory Management" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Sales Entry (New Sale)</strong><br/>
+      <img src="docs/app_screenshots/05-sales-entry.png" alt="Strata Sales Entry" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Sales History</strong><br/>
+      <img src="docs/app_screenshots/06-sales-history.png" alt="Strata Sales History" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <strong>Stock Alerts</strong><br/>
+      <img src="docs/app_screenshots/07-stock-alerts.png" alt="Strata Stock Alerts" width="65%" />
+    </td>
+  </tr>
+</table>
+
+</details>
 
 ## Tech Stack
 
