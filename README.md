@@ -1,6 +1,6 @@
 # Strata — AI-Powered Smart Inventory & Sales Forecasting System
 
-[![Live App](https://img.shields.io/badge/Live_App-strata--dk.duckdns.org-109878?style=flat-square)](https://strata-dk.duckdns.org) [![API Docs](https://img.shields.io/badge/API_Docs-Swagger_UI-0ea5e9?style=flat-square)](https://strata-dk.duckdns.org/docs) [![Release](https://img.shields.io/badge/Release-v1.0.0-111927?style=flat-square)](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/releases/tag/v1.0.0) [![CI](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/actions/workflows/ci.yml/badge.svg)](https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/actions/workflows/ci.yml)
+[![Live App](https://img.shields.io/badge/Live_App-strata--dk.duckdns.org-109878?style=flat-square)](https://strata-dk.duckdns.org) [![API Docs](https://img.shields.io/badge/API_Docs-Swagger_UI-0ea5e9?style=flat-square)](https://strata-dk.duckdns.org/docs) [![Release](https://img.shields.io/badge/Release-v1.0.0-111927?style=flat-square)](https://github.com/team-strata09/Strata-AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/releases/tag/v1.0.0) [![CI](https://github.com/team-strata09/Strata-AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/actions/workflows/ci.yml/badge.svg)](https://github.com/team-strata09/Strata-AI-Powered-Smart-Inventory-and-Sales-Forecasting-System/actions/workflows/ci.yml)
 
 A full-stack retail analytics and inventory platform combining role-based CRUD workflows, a Pandas/PySpark ETL pipeline, Scikit-learn predictive models, a grounded business assistant, and Docker/AWS deployment configurations.
 
@@ -20,56 +20,80 @@ A full-stack retail analytics and inventory platform combining role-based CRUD w
 <table>
   <tr>
     <td align="center" width="50%">
-      <strong>Login Screen</strong><br/>
-      <img src="docs/app_screenshots/01-login.png" alt="Strata Login Screen" width="100%" />
+      <strong>Login &amp; Self-Service Registration</strong><br/>
+      <img src="docs/screenshots/01-login.png" alt="Strata Login Screen" width="100%" />
     </td>
     <td align="center" width="50%">
-      <strong>Dashboard Overview</strong><br/>
-      <img src="docs/app_screenshots/02-dashboard.png" alt="Strata Dashboard Overview" width="100%" />
+      <strong>Admin Dashboard Overview</strong><br/>
+      <img src="docs/screenshots/02-dashboard-admin.png" alt="Strata Admin Dashboard" width="100%" />
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <strong>Forecasting &amp; ML</strong><br/>
-      <img src="docs/app_screenshots/08-forecasting-ml.png" alt="Strata Forecasting and ML" width="100%" />
+      <strong>Forecasting &amp; Machine Learning</strong><br/>
+      <img src="docs/screenshots/11-forecasting-ml.png" alt="Strata Forecasting and ML" width="100%" />
     </td>
     <td align="center" width="50%">
-      <strong>AI Business Assistant</strong><br/>
-      <img src="docs/app_screenshots/09-ai-assistant.png" alt="Strata AI Assistant" width="100%" />
+      <strong>Grounded AI Business Assistant</strong><br/>
+      <img src="docs/screenshots/12-ai-assistant.png" alt="Strata AI Assistant" width="100%" />
     </td>
   </tr>
 </table>
 
 <details>
-<summary><strong>View more application screens (Products, Inventory, Sales &amp; Alerts)</strong></summary>
+<summary><strong>View all 10 additional application screens (Role Dashboards, Operations, Analytics, ETL &amp; Reports)</strong></summary>
 
 <br/>
 
 <table>
   <tr>
     <td align="center" width="50%">
-      <strong>Products Catalog</strong><br/>
-      <img src="docs/app_screenshots/03-products.png" alt="Strata Products Catalog" width="100%" />
+      <strong>Manager Dashboard</strong><br/>
+      <img src="docs/screenshots/03-manager-dashboard.png" alt="Strata Manager Dashboard" width="100%" />
     </td>
     <td align="center" width="50%">
-      <strong>Inventory Management</strong><br/>
-      <img src="docs/app_screenshots/04-inventory.png" alt="Strata Inventory Management" width="100%" />
+      <strong>Staff Dashboard</strong><br/>
+      <img src="docs/screenshots/04-staff-dashboard.png" alt="Strata Staff Dashboard" width="100%" />
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <strong>Sales Entry (New Sale)</strong><br/>
-      <img src="docs/app_screenshots/05-sales-entry.png" alt="Strata Sales Entry" width="100%" />
+      <strong>Analytics &amp; PySpark Batch Engine</strong><br/>
+      <img src="docs/screenshots/05-analytics.png" alt="Strata Analytics" width="100%" />
     </td>
     <td align="center" width="50%">
-      <strong>Sales History</strong><br/>
-      <img src="docs/app_screenshots/06-sales-history.png" alt="Strata Sales History" width="100%" />
+      <strong>Products Catalog (CRUD)</strong><br/>
+      <img src="docs/screenshots/06-products.png" alt="Strata Products Catalog" width="100%" />
     </td>
   </tr>
   <tr>
-    <td align="center" colspan="2">
-      <strong>Stock Alerts</strong><br/>
-      <img src="docs/app_screenshots/07-stock-alerts.png" alt="Strata Stock Alerts" width="65%" />
+    <td align="center" width="50%">
+      <strong>Inventory Stock Movements</strong><br/>
+      <img src="docs/screenshots/07-inventory.png" alt="Strata Inventory Management" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Sales Entry &amp; Live Invoice</strong><br/>
+      <img src="docs/screenshots/08-sales-entry.png" alt="Strata Sales Entry" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Sales History &amp; Spike Flags</strong><br/>
+      <img src="docs/screenshots/09-sales-history.png" alt="Strata Sales History" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Low-Stock Alerts &amp; Reorder</strong><br/>
+      <img src="docs/screenshots/10-stock-alerts.png" alt="Strata Stock Alerts" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>CSV / Excel Data Upload (ETL)</strong><br/>
+      <img src="docs/screenshots/13-data-upload.png" alt="Strata Data Upload" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>AI Executive Reports &amp; CSV Export</strong><br/>
+      <img src="docs/screenshots/14-reports.png" alt="Strata Reports" width="100%" />
     </td>
   </tr>
 </table>
@@ -159,8 +183,8 @@ Strata is deployed on AWS Free Tier in **Asia Pacific (Mumbai) `ap-south-1`** us
 
 ### Environment Configuration (`.env` on EC2)
 ```env
-VITE_API_URL=[https://strata-dk.duckdns.org](https://strata-dk.duckdns.org)
-CORS_ORIGINS=[https://strata-dk.duckdns.org](https://strata-dk.duckdns.org)
+VITE_API_URL=https://strata-dk.duckdns.org
+CORS_ORIGINS=https://strata-dk.duckdns.org
 JWT_SECRET_KEY=<generated-with-openssl-rand-hex-32>
 ```
 *(If testing by raw EC2 IP without the domain, set `VITE_API_URL=http://<EC2_PUBLIC_IP>:8000` and `CORS_ORIGINS=http://<EC2_PUBLIC_IP>,http://<EC2_PUBLIC_IP>:5173`.)*
@@ -176,10 +200,10 @@ docker compose ps
 ### Deployment Verification Screenshots
 
 #### 1. Amazon S3 Bucket (Uploaded Datasets)
-![S3 Bucket Data](docs/screenshots/s3-bucket-data.png)
+![S3 Bucket Data](docs/screenshots/17-s3-bucket-data.png)
 
 #### 2. Amazon EC2 Instance Running
-![EC2 Instance Running](docs/screenshots/ec2-running.png)
+![EC2 Instance Running](docs/screenshots/16-ec2-running.png)
 
 #### 3. Amazon CloudWatch CPU Utilization Metrics
-![CloudWatch CPU Metrics](docs/screenshots/cloudwatch-cpu.png)
+![CloudWatch CPU Metrics](docs/screenshots/15-cloudwatch-cpu.png)

@@ -5,7 +5,7 @@
 - **Production Web App:** https://strata-dk.duckdns.org
 - **API Docs (Swagger UI):** https://strata-dk.duckdns.org/docs
 - **Local Backup URL:** http://localhost:5173 (run `.\start_app.ps1` / `.\stop_app.ps1`)
-- **Repository:** https://github.com/team-strata09/AI-Powered-Smart-Inventory-and-Sales-Forecasting-System
+- **Repository:** https://github.com/team-strata09/Strata-AI-Powered-Smart-Inventory-and-Sales-Forecasting-System
 
 | Role | Email | Password | Permissions |
 | :--- | :--- | :--- | :--- |
@@ -40,8 +40,8 @@
 | 12 | Demonstrate AI Chat Assistant | **Akshat** (`@Akshat10295`) | Open **AI Assistant** and ask `"Which products should I reorder this week?"` — clarify live Gemini (`LLM_API_KEY`) vs. deterministic DB-grounded fallback. |
 | 13 | Generate an AI report | **Akshat** (`@Akshat10295`) | Open **Reports**, generate a live low-stock or inventory health summary, and export CSV. |
 | 14 | Demonstrate AI content generation | **Akshat** (`@Akshat10295`) | Highlight actionable reorder recommendations, NL-to-SQL output, and `responsible_ai_notice` (no hallucinated values). |
-| 15 | Show AWS deployment | **Akshat** (`@Akshat10295`) | Show `https://strata-dk.duckdns.org`, `https://strata-dk.duckdns.org/docs`, `docker-compose.yml`, `Caddyfile`, and `docs/screenshots/ec2-running.png`. |
-| 16 | Show S3 storage | **Akshat** (`@Akshat10295`) | Show `aws/s3_sync.py`, `aws/lambda/csv_validator_lambda.py`, and `docs/screenshots/s3-bucket-data.png` (`strata-inventory-data-dk-2026`). |
-| 17 | Show CloudWatch monitoring | **Akshat** (`@Akshat10295`) | Show `aws/iam_least_privilege_policy.json` (`StrataS3LeastPrivilege`) and `docs/screenshots/cloudwatch-cpu.png`. |
+| 15 | Show AWS deployment | **Akshat** (`@Akshat10295`) | Show `https://strata-dk.duckdns.org`, `https://strata-dk.duckdns.org/docs`, `docker-compose.yml`, `Caddyfile`, and `docs/screenshots/16-ec2-running.png`. |
+| 16 | Show S3 storage | **Akshat** (`@Akshat10295`) | Show `aws/s3_sync.py`, `aws/lambda/csv_validator_lambda.py`, and `docs/screenshots/17-s3-bucket-data.png` (`strata-inventory-data-dk-2026`). |
+| 17 | Show CloudWatch monitoring | **Akshat** (`@Akshat10295`) | Show `aws/iam_least_privilege_policy.json` (`StrataS3LeastPrivilege`) and `docs/screenshots/15-cloudwatch-cpu.png`. |
 | 18 | Explain the architecture | **Aryavardhan** & **Devansh** | Walk through `docs/03_System_Architecture.md` (React/Vite/Nginx -> Caddy HTTPS -> FastAPI -> SQLite/Postgres + ETL/PySpark + ML/GenAI -> AWS EC2/S3/CloudWatch) and the GitHub Actions CI + GHCR workflows. |
 | 19 | Explain each group member's contribution | **All 4 Members** | Click **`Strata v1.0`** in the sidebar footer, then briefly summarize each role using `docs/member_guides/` and the 4 GitHub feature branches. |
