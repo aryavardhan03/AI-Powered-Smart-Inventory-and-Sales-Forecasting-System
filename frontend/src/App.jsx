@@ -1,6 +1,7 @@
-﻿import React from 'react';
+import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { DatasetProvider } from './context/DatasetContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastProvider } from './components/Toast';
 import Layout from './components/Layout';
@@ -64,10 +65,12 @@ export default function App() {
     <ErrorBoundary>
       <ToastProvider>
         <AuthProvider>
+        <DatasetProvider>
           <BrowserRouter>
             <AppRoutes />
           </BrowserRouter>
-        </AuthProvider>
+        </DatasetProvider>
+      </AuthProvider>
       </ToastProvider>
     </ErrorBoundary>
   );

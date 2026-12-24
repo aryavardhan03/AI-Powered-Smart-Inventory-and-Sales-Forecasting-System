@@ -177,7 +177,7 @@ export default function ProductsPage() {
                   <tr key={p.sku} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
                       <div className="font-bold text-slate-800">{p.sku}</div>
-                      <div className="text-[11px] text-slate-400">{p.barcode || '—'}</div>
+                      <div className="text-[11px] text-slate-400">{p.barcode || 'Ã¢â‚¬â€'}</div>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-slate-900">{p.product_name}</div>
@@ -216,7 +216,7 @@ export default function ProductsPage() {
                           >
                             <Pencil className="w-4 h-4" />
                           </button>
-                          {isAdmin && (
+                          {canEdit && (
                             <button
                               onClick={() => handleDelete(p.sku)}
                               className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50"
@@ -296,7 +296,7 @@ export default function ProductsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Purchase Price (₹)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Purchase Price (Ã¢â€šÂ¹)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -307,7 +307,7 @@ export default function ProductsPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">Selling Price (₹)</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Selling Price (Ã¢â€šÂ¹)</label>
                 <input
                   type="number"
                   step="0.01"

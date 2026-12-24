@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.database.db import get_db
 from app.models.entities import Product, SaleRecord, StockMovement, User
 from app.schemas.dto import ProductCreate, ProductUpdate, SaleCreate, StockAdjustRequest
+from app.utils.dataset_scope import get_active_dataset, parse_dataset_header
 from app.utils.security import get_current_user, require_roles
 
 router = APIRouter(prefix="/api/records", tags=["Products, Inventory & Sales"])
@@ -14,6 +15,7 @@ def _serialize_product(p: Product) -> dict:
     status = "Out of Stock" if p.stock_quantity == 0 else ("Low Stock" if p.stock_quantity <= p.min_stock_level else "Healthy")
     return {
         "id": p.id,
+        "dataset_id": p.dataset_id,
         "sku": p.sku,
         "barcode": p.barcode,
         "product_name": p.product_name,
@@ -34,8 +36,10 @@ def list_products(
     category: str = Query(default=""),
     low_stock_only: bool = Query(default=False),
     db: Session = Depends(get_db),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    q = db.query(Product)
+    ds = get_active_dataset(db, x_dataset_id)
+    q = db.query(Product).filter(Product.dataset_id == ds.id)
     if search.strip():
         term = f"%{search.strip()}%"
         q = q.filter((Product.product_name.ilike(term)) | (Product.sku.ilike(term)) | (Product.barcode.ilike(term)))
@@ -44,7 +48,7 @@ def list_products(
     if low_stock_only:
         q = q.filter(Product.stock_quantity <= Product.min_stock_level)
     items = q.order_by(Product.sku.asc()).all()
-    categories = sorted({p.category for p in db.query(Product.category).all()})
+    categories = sorted({p.category for p in db.query(Product.category).filter(Product.dataset_id == ds.id).all()})
     return {"items": [_serialize_product(p) for p in items], "total": len(items), "categories": categories}
 
 
@@ -53,12 +57,15 @@ def create_product(
     payload: ProductCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "manager")),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
+    ds = get_active_dataset(db, x_dataset_id)
     sku_clean = payload.sku.strip().upper()
-    if db.query(Product).filter(Product.sku == sku_clean).first():
-        raise HTTPException(status_code=400, detail=f"Product with SKU '{sku_clean}' already exists")
+    if db.query(Product).filter(Product.dataset_id == ds.id, Product.sku == sku_clean).first():
+        raise HTTPException(status_code=400, detail=f"Product with SKU '{sku_clean}' already exists in this dataset")
 
     prod = Product(
+        dataset_id=ds.id,
         sku=sku_clean,
         barcode=payload.barcode,
         product_name=payload.product_name.strip(),
@@ -72,6 +79,7 @@ def create_product(
     db.add(prod)
     db.add(
         StockMovement(
+            dataset_id=ds.id,
             sku=sku_clean,
             product_name=prod.product_name,
             movement_type="IN",
@@ -93,10 +101,12 @@ def update_product(
     payload: ProductUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin", "manager")),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    prod = db.query(Product).filter(Product.sku == sku.upper()).first()
+    ds = get_active_dataset(db, x_dataset_id)
+    prod = db.query(Product).filter(Product.dataset_id == ds.id, Product.sku == sku.upper()).first()
     if not prod:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found in active dataset")
 
     prev_stock = prod.stock_quantity
     update_data = payload.model_dump(exclude_unset=True)
@@ -106,6 +116,7 @@ def update_product(
     if "stock_quantity" in update_data and prod.stock_quantity != prev_stock:
         db.add(
             StockMovement(
+                dataset_id=ds.id,
                 sku=prod.sku,
                 product_name=prod.product_name,
                 movement_type="ADJUSTMENT",
@@ -125,14 +136,16 @@ def update_product(
 def delete_product(
     sku: str,
     db: Session = Depends(get_db),
-    _: User = Depends(require_roles("admin")),
+    _: User = Depends(require_roles("admin", "manager")),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    prod = db.query(Product).filter(Product.sku == sku.upper()).first()
+    ds = get_active_dataset(db, x_dataset_id)
+    prod = db.query(Product).filter(Product.dataset_id == ds.id, Product.sku == sku.upper()).first()
     if not prod:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found in active dataset")
     db.delete(prod)
     db.commit()
-    return {"deleted": True, "sku": sku.upper()}
+    return {"deleted": True, "sku": sku.upper(), "dataset_id": ds.id}
 
 
 @router.post("/inventory/adjust")
@@ -140,10 +153,12 @@ def adjust_inventory(
     payload: StockAdjustRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    prod = db.query(Product).filter(Product.sku == payload.sku.upper()).first()
+    ds = get_active_dataset(db, x_dataset_id)
+    prod = db.query(Product).filter(Product.dataset_id == ds.id, Product.sku == payload.sku.upper()).first()
     if not prod:
-        raise HTTPException(status_code=404, detail="Product not found")
+        raise HTTPException(status_code=404, detail="Product not found in active dataset")
 
     prev_stock = prod.stock_quantity
     if payload.movement_type == "IN":
@@ -160,6 +175,7 @@ def adjust_inventory(
 
     prod.stock_quantity = new_stock
     movement = StockMovement(
+        dataset_id=ds.id,
         sku=prod.sku,
         product_name=prod.product_name,
         movement_type=payload.movement_type,
@@ -176,8 +192,19 @@ def adjust_inventory(
 
 
 @router.get("/inventory/movements")
-def list_movements(limit: int = Query(default=50, ge=1, le=300), db: Session = Depends(get_db)):
-    rows = db.query(StockMovement).order_by(StockMovement.id.desc()).limit(limit).all()
+def list_movements(
+    limit: int = Query(default=50, ge=1, le=300),
+    db: Session = Depends(get_db),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
+):
+    ds = get_active_dataset(db, x_dataset_id)
+    rows = (
+        db.query(StockMovement)
+        .filter(StockMovement.dataset_id == ds.id)
+        .order_by(StockMovement.id.desc())
+        .limit(limit)
+        .all()
+    )
     return [
         {
             "id": m.id,
@@ -196,10 +223,14 @@ def list_movements(limit: int = Query(default=50, ge=1, le=300), db: Session = D
 
 
 @router.get("/inventory/alerts")
-def get_low_stock_alerts(db: Session = Depends(get_db)):
+def get_low_stock_alerts(
+    db: Session = Depends(get_db),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
+):
+    ds = get_active_dataset(db, x_dataset_id)
     items = (
         db.query(Product)
-        .filter(Product.stock_quantity <= Product.min_stock_level)
+        .filter(Product.dataset_id == ds.id, Product.stock_quantity <= Product.min_stock_level)
         .order_by(Product.stock_quantity.asc())
         .all()
     )
@@ -208,6 +239,7 @@ def get_low_stock_alerts(db: Session = Depends(get_db)):
         "alerts": [
             {
                 **_serialize_product(p),
+                "severity": "Critical" if p.stock_quantity <= max(2, p.min_stock_level // 2) else "Warning",
                 "recommended_reorder": max(p.min_stock_level, (p.min_stock_level * 2) - p.stock_quantity),
             }
             for p in items
@@ -222,8 +254,10 @@ def list_sales(
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=5, le=100),
     db: Session = Depends(get_db),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    q = db.query(SaleRecord)
+    ds = get_active_dataset(db, x_dataset_id)
+    q = db.query(SaleRecord).filter(SaleRecord.dataset_id == ds.id)
     if search.strip():
         term = f"%{search.strip()}%"
         q = q.filter(
@@ -268,10 +302,12 @@ def record_sale(
     payload: SaleCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
+    x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    prod = db.query(Product).filter(Product.sku == payload.sku.upper()).first()
+    ds = get_active_dataset(db, x_dataset_header)
+    prod = db.query(Product).filter(Product.dataset_id == ds.id, Product.sku == payload.sku.upper()).first()
     if not prod:
-        raise HTTPException(status_code=404, detail="Product SKU not found")
+        raise HTTPException(status_code=404, detail="Product SKU not found in active dataset")
     if payload.quantity > prod.stock_quantity:
         raise HTTPException(
             status_code=400,
@@ -288,6 +324,7 @@ def record_sale(
     prod.stock_quantity = prev_stock - payload.quantity
 
     sale = SaleRecord(
+        dataset_id=ds.id,
         transaction_id=tx_id,
         sale_date=sale_dt,
         sku=prod.sku,
@@ -306,6 +343,7 @@ def record_sale(
     db.add(sale)
     db.add(
         StockMovement(
+            dataset_id=ds.id,
             sku=prod.sku,
             product_name=prod.product_name,
             movement_type="OUT",

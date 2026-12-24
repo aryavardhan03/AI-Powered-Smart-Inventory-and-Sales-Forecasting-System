@@ -11,7 +11,7 @@ if BACKEND_DIR not in sys.path:
 
 from app.database.db import Base, SessionLocal, engine
 from app.database.seed import seed_initial_data
-from app.routers import ai, analytics, auth, ml, records, reports, users
+from app.routers import ai, analytics, auth, datasets, ml, records, reports, users
 
 _shutdown_requested = False
 
@@ -43,6 +43,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(datasets.router)
 app.include_router(users.router)
 app.include_router(records.router)
 app.include_router(analytics.router)

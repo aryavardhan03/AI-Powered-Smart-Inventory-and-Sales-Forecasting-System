@@ -12,6 +12,12 @@ api.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  try {
+    const dsId = localStorage.getItem('strata_active_dataset_id');
+    if (dsId) {
+      config.headers['X-Dataset-Id'] = dsId;
+    }
+  } catch {}
   return config;
 });
 

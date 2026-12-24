@@ -1,5 +1,6 @@
 import json
 import os
+import time
 import pandas as pd
 from sqlalchemy.orm import Session
 from app.models.entities import Product, SaleRecord
@@ -7,9 +8,9 @@ from app.models.entities import Product, SaleRecord
 DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data"))
 
 
-def get_dashboard_analytics(db: Session) -> dict:
-    products = db.query(Product).all()
-    sales = db.query(SaleRecord).all()
+def get_dashboard_analytics(db: Session, dataset_id: int = 1) -> dict:
+    products = db.query(Product).filter(Product.dataset_id == dataset_id).all()
+    sales = db.query(SaleRecord).filter(SaleRecord.dataset_id == dataset_id).all()
 
     total_products = len(products)
     total_stock_units = sum(p.stock_quantity for p in products)
@@ -35,6 +36,7 @@ def get_dashboard_analytics(db: Session) -> dict:
 
     if not sales:
         return {
+            "dataset_id": dataset_id,
             "kpis": {
                 "total_products": total_products,
                 "total_stock_units": total_stock_units,
@@ -108,6 +110,7 @@ def get_dashboard_analytics(db: Session) -> dict:
     slow_moving = no_movement + prod_df.tail(5).sort_values("units_sold").to_dict(orient="records")
 
     return {
+        "dataset_id": dataset_id,
         "kpis": {
             "total_products": total_products,
             "total_stock_units": total_stock_units,
@@ -128,7 +131,52 @@ def get_dashboard_analytics(db: Session) -> dict:
     }
 
 
-def get_pyspark_report() -> dict:
+def get_pyspark_report(db: Session | None = None, dataset_id: int = 1) -> dict:
+    if db is not None:
+        start = time.perf_counter()
+        sales = db.query(SaleRecord).filter(SaleRecord.dataset_id == dataset_id).all()
+        if not sales:
+            return {
+                "engine": "Pandas Window Engine (Live Dataset)",
+                "records_processed": 0,
+                "execution_time_ms": round((time.perf_counter() - start) * 1000, 2),
+                "category_analytics": [],
+            }
+        df = pd.DataFrame(
+            [
+                {
+                    "transaction_id": s.transaction_id,
+                    "sku": s.sku,
+                    "sale_date": s.sale_date,
+                    "category": s.category,
+                    "quantity": s.quantity,
+                    "revenue": s.revenue,
+                    "profit": s.profit,
+                }
+                for s in sales
+            ]
+        ).sort_values(["sku", "sale_date"])
+        df["rolling_7_qty"] = df.groupby("sku")["quantity"].transform(lambda s: s.rolling(7, min_periods=1).mean())
+        grouped = (
+            df.groupby("category", as_index=False)
+            .agg(
+                transactions=("transaction_id", "count"),
+                total_units=("quantity", "sum"),
+                total_revenue=("revenue", "sum"),
+                total_profit=("profit", "sum"),
+                avg_rolling_demand=("rolling_7_qty", "mean"),
+            )
+            .sort_values("total_revenue", ascending=False)
+        )
+        for col in ("total_revenue", "total_profit", "avg_rolling_demand"):
+            grouped[col] = grouped[col].round(2)
+        return {
+            "engine": f"Pandas Window Engine (Live Dataset #{dataset_id})",
+            "records_processed": int(len(df)),
+            "execution_time_ms": round((time.perf_counter() - start) * 1000, 2),
+            "category_analytics": grouped.to_dict(orient="records"),
+        }
+
     path = os.path.join(DATA_DIR, "pyspark_batch_report.json")
     if os.path.exists(path):
         with open(path, "r", encoding="utf-8") as f:

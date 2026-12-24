@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import CommandPalette from './CommandPalette';
+import DatasetSwitcher from './DatasetSwitcher';
+import { useDataset } from '../context/DatasetContext';
 
 const NAV_GROUPS = [
   {
@@ -76,6 +78,7 @@ function BrandSpark() {
 
 export default function Layout() {
   const { user, logout } = useAuth();
+  const { activeDatasetId } = useDataset();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -300,6 +303,7 @@ export default function Layout() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
+              <DatasetSwitcher />
               <button
                 type="button"
                 onClick={() => setPaletteOpen(true)}
@@ -330,7 +334,7 @@ export default function Layout() {
         </header>
 
         <main className="flex-1 px-4 py-4 sm:px-6 lg:pr-8 max-w-[1440px] w-full mx-auto">
-          <div key={location.pathname} className="animate-strata-in">
+          <div key={`${location.pathname}-${activeDatasetId ?? 1}`} className="animate-strata-in">
             <Outlet />
           </div>
         </main>

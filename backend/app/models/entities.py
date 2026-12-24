@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import Boolean, Column, DateTime, Float, Integer, String
+from sqlalchemy import Boolean, Column, DateTime, Float, ForeignKey, Integer, String, UniqueConstraint
 from app.database.db import Base
 
 
@@ -19,11 +19,28 @@ class User(Base):
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
 
-class Product(Base):
-    __tablename__ = "products"
+class Dataset(Base):
+    __tablename__ = "datasets"
 
     id = Column(Integer, primary_key=True, index=True)
-    sku = Column(String(40), unique=True, index=True, nullable=False)
+    name = Column(String(120), unique=True, index=True, nullable=False)
+    description = Column(String(255), default="", nullable=True)
+    is_default = Column(Boolean, default=False, nullable=False)
+    created_by = Column(String(160), default="system", nullable=False)
+    last_ml_trained_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+
+class Product(Base):
+    __tablename__ = "products"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "sku", name="uq_product_dataset_sku"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    dataset_id = Column(Integer, ForeignKey("datasets.id", ondelete="CASCADE"), default=1, index=True, nullable=False)
+    sku = Column(String(40), index=True, nullable=False)
     barcode = Column(String(64), nullable=True)
     product_name = Column(String(180), index=True, nullable=False)
     category = Column(String(80), index=True, nullable=False)
@@ -39,6 +56,7 @@ class StockMovement(Base):
     __tablename__ = "stock_movements"
 
     id = Column(Integer, primary_key=True, index=True)
+    dataset_id = Column(Integer, ForeignKey("datasets.id", ondelete="CASCADE"), default=1, index=True, nullable=False)
     sku = Column(String(40), index=True, nullable=False)
     product_name = Column(String(180), nullable=False)
     movement_type = Column(String(24), nullable=False)
@@ -52,9 +70,13 @@ class StockMovement(Base):
 
 class SaleRecord(Base):
     __tablename__ = "sales"
+    __table_args__ = (
+        UniqueConstraint("dataset_id", "transaction_id", name="uq_sale_dataset_tx"),
+    )
 
     id = Column(Integer, primary_key=True, index=True)
-    transaction_id = Column(String(60), unique=True, index=True, nullable=False)
+    dataset_id = Column(Integer, ForeignKey("datasets.id", ondelete="CASCADE"), default=1, index=True, nullable=False)
+    transaction_id = Column(String(60), index=True, nullable=False)
     sale_date = Column(String(20), index=True, nullable=False)
     sku = Column(String(40), index=True, nullable=False)
     product_name = Column(String(180), nullable=False)
