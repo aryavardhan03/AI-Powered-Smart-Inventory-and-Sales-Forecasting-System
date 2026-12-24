@@ -28,3 +28,7 @@ team_upload_bundles/
 backend/.env
 
 *.pem
+
+# Local SQLite database & backups
+backend/inventory.db
+backend/*.db.bak
