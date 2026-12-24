@@ -140,8 +140,7 @@ export default function DataUploadPage() {
     setActionMsg('');
     try {
       const { data } = await api.post(`/api/datasets/${ds.id}/revert`);
-      setConfirmRevertId(null);
-      setActionMsg(data.detail || `Reset "${ds.name}" to original baseline CSVs.`);
+            setActionMsg(data.detail || `Reset "${ds.name}" to original baseline CSVs.`);
       await refreshDatasets(ds.id);
       switchDataset(ds.id);
     } catch (err) {
@@ -297,7 +296,7 @@ export default function DataUploadPage() {
               <div className="rounded-2xl border border-white/8 bg-[#141517]/70 px-4 py-2.5 text-xs text-[#b6bcc2]">
                 Merging into active dataset:{' '}
                 <span className="font-semibold text-emerald-300">{activeDataset.name}</span>
-                <span className="text-[#6e7681]"> ({activeDataset.products_count} SKUs Â· {activeDataset.sales_count} sales)</span>
+                <span className="text-[#6e7681]"> ({activeDataset.products_count} SKUs · {activeDataset.sales_count} sales)</span>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -381,7 +380,7 @@ export default function DataUploadPage() {
               </p>
               <p className="mt-1 text-xs text-[#7c848d]">
                 {file
-                  ? `${(file.size / 1024).toFixed(1)} KB Â· Click to replace`
+                  ? `${(file.size / 1024).toFixed(1)} KB · Click to replace`
                   : 'Supports .csv, .xlsx, and .xls files'}
               </p>
               <input
@@ -466,7 +465,7 @@ export default function DataUploadPage() {
             <div className="flex items-center gap-2 text-emerald-300 text-sm font-semibold">
               <CheckCircle2 className="h-4 w-4" />
               <span>
-                ETL Completed â€” {result.filename} ({result.mode === 'new' ? 'New Dataset' : 'Merged'} into &ldquo;{result.dataset_name}&rdquo;)
+                ETL Completed — {result.filename} ({result.mode === 'new' ? 'New Dataset' : 'Merged'} into &ldquo;{result.dataset_name}&rdquo;)
               </span>
             </div>
             {result.ml_recalculated && (
@@ -535,8 +534,7 @@ export default function DataUploadPage() {
             {datasets.map((ds) => {
               const isActive = ds.id === activeDataset?.id;
               const isConfirmDel = confirmDeleteId === ds.id;
-              const isConfirmRev = confirmRevertId === ds.id;
-              return (
+                            return (
                 <div
                   key={ds.id}
                   className={`rounded-2xl border p-4 transition ${
@@ -564,7 +562,7 @@ export default function DataUploadPage() {
                         {ds.description || 'No description'}
                       </p>
                       <p className="mt-2.5 text-[11px] font-medium text-[#b6bcc2]">
-                        {ds.products_count} SKUs Â· {ds.sales_count} sales Â· {formatINRCompact(ds.total_revenue)} revenue
+                        {ds.products_count} SKUs · {ds.sales_count} sales · {formatINRCompact(ds.total_revenue)} revenue
                       </p>
                     </div>
 

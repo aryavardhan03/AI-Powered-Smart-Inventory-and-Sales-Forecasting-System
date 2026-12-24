@@ -128,7 +128,7 @@ export default function DashboardPage() {
                   tickLine={false}
                 />
                 <YAxis
-                  tickFormatter={(v) => `â‚¹${(v / 100000).toFixed(0)}L`}
+                  tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`}
                   tick={{ fill: '#64748b', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
@@ -244,7 +244,7 @@ export default function DashboardPage() {
                   <tr key={p.sku} className="hover:bg-slate-50/70">
                     <td className="py-2.5">
                       <div className="font-semibold text-slate-800">{p.product_name}</div>
-                      <div className="text-xs text-slate-400">{p.sku} â€¢ {p.category}</div>
+                      <div className="text-xs text-slate-400">{p.sku} • {p.category}</div>
                     </td>
                     <td className="py-2.5 text-right font-medium text-slate-700">{p.units_sold}</td>
                     <td className="py-2.5 text-right font-bold text-slate-900">
@@ -281,7 +281,7 @@ export default function DashboardPage() {
                   <tr key={item.sku} className="hover:bg-slate-50/70">
                     <td className="py-2.5">
                       <div className="font-semibold text-slate-800">{item.product_name}</div>
-                      <div className="text-xs text-slate-400">{item.sku} â€¢ {item.category}</div>
+                      <div className="text-xs text-slate-400">{item.sku} • {item.category}</div>
                     </td>
                     <td className="py-2.5 text-right font-semibold text-slate-800">
                       {item.stock_quantity} / {item.min_stock_level}

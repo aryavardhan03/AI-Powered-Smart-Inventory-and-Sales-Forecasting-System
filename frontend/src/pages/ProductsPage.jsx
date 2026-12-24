@@ -177,7 +177,7 @@ export default function ProductsPage() {
                   <tr key={p.sku} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3.5">
                       <div className="font-bold text-slate-800">{p.sku}</div>
-                      <div className="text-[11px] text-slate-400">{p.barcode || 'Ã¢â‚¬â€'}</div>
+                      <div className="text-[11px] text-slate-400">{p.barcode || 'Ã¢â‚¬”'}</div>
                     </td>
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-slate-900">{p.product_name}</div>

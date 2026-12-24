@@ -73,7 +73,7 @@ export default function SalesEntryPage() {
             >
               {products.map((p) => (
                 <option key={p.sku} value={p.sku}>
-                  {p.sku} â€” {p.product_name} ({formatINR(p.selling_price)} â€¢ Stock: {p.stock_quantity})
+                  {p.sku} — {p.product_name} ({formatINR(p.selling_price)} • Stock: {p.stock_quantity})
                 </option>
               ))}
             </select>
@@ -146,7 +146,7 @@ export default function SalesEntryPage() {
                 <CheckCircle2 className="w-6 h-6 text-[#109878]" />
                 <div>
                   <div className="font-bold text-slate-900">Tax Invoice Generated</div>
-                  <div className="text-xs text-slate-500">{invoice.transaction_id} â€¢ {invoice.sale_date}</div>
+                  <div className="text-xs text-slate-500">{invoice.transaction_id} • {invoice.sale_date}</div>
                 </div>
               </div>
               <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
