@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Database, ChevronDown, Check } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Database, ChevronDown, Check, Plus } from 'lucide-react';
 import { useDataset } from '../context/DatasetContext';
 
 export default function DatasetSwitcher() {
   const { datasets, activeDataset, switchDataset } = useDataset();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -15,7 +17,19 @@ export default function DatasetSwitcher() {
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  if (!datasets.length) return null;
+  if (!datasets.length) {
+    return (
+      <button
+        type="button"
+        onClick={() => navigate('/upload')}
+        className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-amber-500/20 transition"
+        title="No active dataset — click to upload or restore default"
+      >
+        <Database className="h-3.5 w-3.5 shrink-0" />
+        <span className="truncate">No Dataset</span>
+      </button>
+    );
+  }
 
   return (
     <div className="relative" ref={ref}>
@@ -69,6 +83,19 @@ export default function DatasetSwitcher() {
                 </button>
               );
             })}
+          </div>
+          <div className="mt-1.5 pt-1.5 border-t border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                navigate('/upload');
+              }}
+              className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-xs font-medium text-emerald-400 hover:bg-white/6 transition"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Manage or upload datasets
+            </button>
           </div>
         </div>
       )}

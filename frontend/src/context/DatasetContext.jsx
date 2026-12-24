@@ -25,7 +25,13 @@ export function DatasetProvider({ children }) {
       const items = Array.isArray(data?.items) ? data.items : [];
       setDatasets(items);
 
-      if (items.length === 0) return items;
+      if (items.length === 0) {
+        setActiveDatasetId(null);
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch {}
+        return [];
+      }
 
       const candidateId = preferredId ?? (() => {
         try {
@@ -59,7 +65,13 @@ export function DatasetProvider({ children }) {
 
   const switchDataset = useCallback((id) => {
     const numId = Number(id);
-    if (!numId) return;
+    if (!numId) {
+      setActiveDatasetId(null);
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      return;
+    }
     setActiveDatasetId(numId);
     try {
       localStorage.setItem(STORAGE_KEY, String(numId));
@@ -73,7 +85,7 @@ export function DatasetProvider({ children }) {
       value={{
         datasets,
         activeDataset,
-        activeDatasetId: activeDataset?.id ?? activeDatasetId,
+        activeDatasetId: activeDataset?.id ?? null,
         loadingDatasets,
         refreshDatasets,
         switchDataset,

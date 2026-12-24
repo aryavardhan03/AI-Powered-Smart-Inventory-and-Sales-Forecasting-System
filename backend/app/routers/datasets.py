@@ -36,7 +36,6 @@ def _serialize_dataset(db: Session, ds: Dataset) -> dict:
 
 @router.get("")
 def list_datasets(db: Session = Depends(get_db)):
-    get_or_create_default_dataset(db)
     rows = db.query(Dataset).order_by(Dataset.is_default.desc(), Dataset.id.asc()).all()
     return {"items": [_serialize_dataset(db, ds) for ds in rows]}
 
@@ -65,6 +64,24 @@ def create_dataset(
     return _serialize_dataset(db, ds)
 
 
+@router.post("/restore-default")
+def restore_default_dataset(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles("admin", "manager")),
+):
+    ds = get_or_create_default_dataset(db)
+    counts = load_baseline_into_dataset(db, ds.id)
+    ds.last_ml_trained_at = datetime.now(timezone.utc)
+    db.commit()
+    db.refresh(ds)
+    return {
+        "status": "RESTORED",
+        "detail": f"Default Dataset restored ({counts['products']} products, {counts['sales']} sales).",
+        "dataset": _serialize_dataset(db, ds),
+        "counts": counts,
+    }
+
+
 @router.delete("/{dataset_id}")
 def delete_dataset(
     dataset_id: int,
@@ -74,18 +91,14 @@ def delete_dataset(
     ds = db.query(Dataset).filter(Dataset.id == dataset_id).first()
     if not ds:
         raise HTTPException(status_code=404, detail="Dataset not found")
-    if ds.is_default:
-        raise HTTPException(
-            status_code=400,
-            detail="The Default Dataset cannot be deleted. Use 'Revert to Original' to reset it instead.",
-        )
     db.query(StockMovement).filter(StockMovement.dataset_id == ds.id).delete()
     db.query(SaleRecord).filter(SaleRecord.dataset_id == ds.id).delete()
     db.query(Product).filter(Product.dataset_id == ds.id).delete()
     name = ds.name
+    was_default = bool(ds.is_default)
     db.delete(ds)
     db.commit()
-    return {"deleted": True, "id": dataset_id, "name": name}
+    return {"deleted": True, "id": dataset_id, "name": name, "was_default": was_default}
 
 
 @router.post("/{dataset_id}/revert")
@@ -97,11 +110,6 @@ def revert_dataset_to_baseline(
     ds = db.query(Dataset).filter(Dataset.id == dataset_id).first()
     if not ds:
         raise HTTPException(status_code=404, detail="Dataset not found")
-    if not ds.is_default:
-        raise HTTPException(
-            status_code=400,
-            detail="Only the Default Dataset can be reverted to the original baseline CSVs.",
-        )
     counts = load_baseline_into_dataset(db, ds.id)
     ds.last_ml_trained_at = datetime.now(timezone.utc)
     db.commit()

@@ -62,6 +62,8 @@ async def upload_dataset_csv(
         created_new_ds = True
     else:
         target_ds = get_active_dataset(db, x_dataset_id)
+        if target_ds.id == -1:
+            raise HTTPException(status_code=400, detail='No active dataset exists to merge into. Choose Create Separate Dataset or click Restore Default Dataset first.')
 
     saved_path = os.path.join(UPLOAD_DIR, f"upload_ds{target_ds.id}_{dataset_type}{ext}")
     with open(saved_path, "wb") as buffer:

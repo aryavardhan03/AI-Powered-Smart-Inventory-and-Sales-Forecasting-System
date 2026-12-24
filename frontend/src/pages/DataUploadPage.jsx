@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   UploadCloud,
   FileSpreadsheet,
@@ -12,6 +12,9 @@ import {
   Plus,
   GitMerge,
   ShieldAlert,
+  Sparkles,
+  FileUp,
+  X,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -24,19 +27,27 @@ export default function DataUploadPage() {
   const canManage = role === 'admin' || role === 'manager';
 
   const { datasets, activeDataset, refreshDatasets, switchDataset } = useDataset();
+  const hasDefaultDataset = datasets.some((d) => d.is_default);
 
   const [datasetType, setDatasetType] = useState('sales');
-  const [mode, setMode] = useState('merge'); // 'merge' | 'new'
+  const [mode, setMode] = useState(datasets.length > 0 ? 'merge' : 'new');
   const [datasetName, setDatasetName] = useState('');
   const [description, setDescription] = useState('');
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [restoringDefault, setRestoringDefault] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   const [actionMsg, setActionMsg] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [confirmRevertId, setConfirmRevertId] = useState(null);
   const [busyDsId, setBusyDsId] = useState(null);
+
+  useEffect(() => {
+    if (datasets.length === 0 && mode === 'merge') {
+      setMode('new');
+    }
+  }, [datasets.length, mode]);
 
   const downloadSampleTemplate = (type) => {
     const content =
@@ -60,7 +71,7 @@ export default function DataUploadPage() {
       return;
     }
     if (mode === 'new' && !datasetName.trim()) {
-      setError('Please enter a name for the new separate dataset.');
+      setError('Please enter a name for the new dataset.');
       return;
     }
     setError('');
@@ -79,6 +90,7 @@ export default function DataUploadPage() {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setResult(data);
+      setFile(null);
       setDatasetName('');
       setDescription('');
       await refreshDatasets(data.dataset_id);
@@ -90,6 +102,22 @@ export default function DataUploadPage() {
     }
   };
 
+  const handleRestoreDefault = async () => {
+    setRestoringDefault(true);
+    setError('');
+    setActionMsg('');
+    try {
+      const { data } = await api.post('/api/datasets/restore-default');
+      setActionMsg(data.detail || 'Default Dataset restored.');
+      await refreshDatasets(data.dataset?.id ?? null);
+      if (data.dataset?.id) switchDataset(data.dataset.id);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not restore the Default Dataset.');
+    } finally {
+      setRestoringDefault(false);
+    }
+  };
+
   const handleDeleteDataset = async (ds) => {
     setBusyDsId(ds.id);
     setError('');
@@ -97,7 +125,7 @@ export default function DataUploadPage() {
     try {
       await api.delete(`/api/datasets/${ds.id}`);
       setConfirmDeleteId(null);
-      setActionMsg(`Removed dataset "${ds.name}" and all its records.`);
+      setActionMsg(`Removed dataset "${ds.name}". You can restore the baseline anytime using Restore Default.`);
       await refreshDatasets(activeDataset?.id === ds.id ? null : activeDataset?.id);
     } catch (err) {
       setError(err.response?.data?.detail || 'Could not remove dataset.');
@@ -113,7 +141,7 @@ export default function DataUploadPage() {
     try {
       const { data } = await api.post(`/api/datasets/${ds.id}/revert`);
       setConfirmRevertId(null);
-      setActionMsg(data.detail || 'Restored baseline dataset.');
+      setActionMsg(data.detail || `Reset "${ds.name}" to original baseline CSVs.`);
       await refreshDatasets(ds.id);
       switchDataset(ds.id);
     } catch (err) {
@@ -125,223 +153,311 @@ export default function DataUploadPage() {
 
   return (
     <div className="space-y-6">
+      {/* Page Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-white/10 bg-[#1b1d20] px-6 py-5 shadow-[0_10px_30px_rgba(0,0,0,0.28)]">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-[#f1f3f5]">Data Upload &amp; Datasets</h1>
+          <p className="mt-1 text-xs text-[#8b929a]">
+            Run CSV/Excel ETL imports, isolate separate datasets, merge records, or wipe everything and restore the baseline.
+          </p>
+        </div>
+
+        {canManage && (
+          <button
+            type="button"
+            disabled={restoringDefault}
+            onClick={handleRestoreDefault}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50 transition"
+          >
+            <RotateCcw className={`h-3.5 w-3.5 ${restoringDefault ? 'animate-spin' : ''}`} />
+            {restoringDefault
+              ? 'Restoring...'
+              : hasDefaultDataset
+              ? 'Reset Default Baseline'
+              : 'Restore Default Dataset'}
+          </button>
+        )}
+      </div>
+
+      {/* Status Alerts */}
       {actionMsg && (
-        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          {actionMsg}
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-300">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" />
+            {actionMsg}
+          </span>
+          <button type="button" onClick={() => setActionMsg('')} className="opacity-70 hover:opacity-100">
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
       {error && (
-        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          {error}
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-300">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            {error}
+          </span>
+          <button type="button" onClick={() => setError('')} className="opacity-70 hover:opacity-100">
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
       {!canManage && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2.5">
-          <ShieldAlert className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 px-4 py-3.5 text-xs text-amber-200">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" />
           <span>
-            <strong>View-Only Access:</strong> Staff can switch between datasets using the top header dropdown, while only <strong>Admin</strong> and <strong>Manager</strong> roles can upload, merge, delete, or revert datasets.
+            <strong>View-Only Access:</strong> Staff can switch between saved datasets from the top header bar, while only <strong>Admin</strong> and <strong>Manager</strong> roles can upload, merge, remove, or restore datasets.
           </span>
         </div>
       )}
 
+      {/* Upload & Templates Workspace */}
       {canManage && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs">
-            <h2 className="text-lg font-bold text-slate-900">Automated CSV / Excel ETL Pipeline</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Upload into a <strong>separate dataset</strong> (isolated charts &amp; ML) or <strong>merge</strong> into <strong>{activeDataset?.name || 'Default Dataset'}</strong>
-            </p>
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          {/* Upload Form Card */}
+          <form
+            onSubmit={handleUpload}
+            className="xl:col-span-2 rounded-3xl border border-white/10 bg-[#1b1d20] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28)] space-y-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-semibold text-[#f1f3f5]">Import CSV / Excel File</h2>
+                <p className="text-xs text-[#8b929a] mt-0.5">
+                  Automatically cleans nulls, drops invalid dates, skips duplicates, and recalculates analytics.
+                </p>
+              </div>
 
-            <form onSubmit={handleUpload} className="mt-5 space-y-4">
-              {/* Upload Mode */}
-              <div className="grid grid-cols-2 gap-3">
+              {/* Segmented Mode Toggle */}
+              <div className="inline-flex rounded-full border border-white/10 bg-[#141517] p-1">
                 <button
                   type="button"
+                  disabled={datasets.length === 0}
                   onClick={() => setMode('merge')}
-                  className={`p-3.5 rounded-xl border text-left transition flex items-start gap-2.5 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition disabled:opacity-40 disabled:cursor-not-allowed ${
                     mode === 'merge'
-                      ? 'border-[#109878] bg-emerald-50/50'
-                      : 'border-slate-200 hover:bg-slate-50'
+                      ? 'bg-[#34d399] text-[#0b0f0d]'
+                      : 'text-[#9ba1a6] hover:text-[#f1f3f5]'
                   }`}
                 >
-                  <GitMerge className="w-4 h-4 text-[#109878] mt-0.5 shrink-0" />
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">Merge into Active</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
-                      Add/update rows in {activeDataset?.name || 'Default'}
-                    </div>
-                  </div>
+                  <GitMerge className="h-3.5 w-3.5" />
+                  Merge
                 </button>
                 <button
                   type="button"
                   onClick={() => setMode('new')}
-                  className={`p-3.5 rounded-xl border text-left transition flex items-start gap-2.5 ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     mode === 'new'
-                      ? 'border-[#109878] bg-emerald-50/50'
-                      : 'border-slate-200 hover:bg-slate-50'
+                      ? 'bg-[#34d399] text-[#0b0f0d]'
+                      : 'text-[#9ba1a6] hover:text-[#f1f3f5]'
                   }`}
                 >
-                  <Plus className="w-4 h-4 text-[#109878] mt-0.5 shrink-0" />
-                  <div>
-                    <div className="text-sm font-bold text-slate-900">Create Separate Dataset</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5">
-                      Isolated graphs, AI &amp; forecasting
-                    </div>
-                  </div>
-                </button>
-              </div>
-
-              {mode === 'new' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">New Dataset Name *</label>
-                    <input
-                      type="text"
-                      required
-                      value={datasetName}
-                      onChange={(e) => setDatasetName(e.target.value)}
-                      placeholder="e.g., Q1 2027 Retail"
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Description (Optional)</label>
-                    <input
-                      type="text"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Short note about this file"
-                      className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Dataset Type */}
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { id: 'sales', title: 'Sales Transactions CSV', desc: 'transaction_id, sale_date, sku, quantity, unit_price' },
-                  { id: 'products', title: 'Product Catalog CSV', desc: 'sku, product_name, category, purchase_price, selling_price' },
-                ].map((opt) => (
-                  <button
-                    type="button"
-                    key={opt.id}
-                    onClick={() => setDatasetType(opt.id)}
-                    className={`p-3.5 rounded-xl border text-left transition ${
-                      datasetType === opt.id
-                        ? 'border-[#109878] bg-emerald-50/40'
-                        : 'border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="text-sm font-bold text-slate-900">{opt.title}</div>
-                    <div className="text-[11px] text-slate-500 mt-1 font-mono">{opt.desc}</div>
-                  </button>
-                ))}
-              </div>
-
-              <label className="border-2 border-dashed border-slate-300 hover:border-[#109878] rounded-2xl p-7 flex flex-col items-center justify-center text-center cursor-pointer bg-slate-50/60 transition">
-                <UploadCloud className="w-9 h-9 text-[#109878] mb-2" />
-                <div className="text-sm font-bold text-slate-800">
-                  {file ? file.name : 'Click to select CSV or Excel (.xlsx) dataset'}
-                </div>
-                <div className="text-xs text-slate-400 mt-1">
-                  Automatically cleans nulls, skips duplicate IDs, and recalculates analytics &amp; forecasts
-                </div>
-                <input
-                  type="file"
-                  accept=".csv,.xlsx,.xls"
-                  onChange={(e) => setFile(e.target.files?.[0] || null)}
-                  className="hidden"
-                />
-              </label>
-
-              <button
-                type="submit"
-                disabled={uploading}
-                className="w-full py-2.5 rounded-xl bg-[#109878] hover:bg-[#0d8267] text-white font-semibold text-sm transition disabled:opacity-60"
-              >
-                {uploading
-                  ? 'Running ETL & Recalculating...'
-                  : mode === 'new'
-                  ? 'Create Dataset & Run ETL'
-                  : `Merge into "${activeDataset?.name || 'Default'}" & Recalculate`}
-              </button>
-            </form>
-          </div>
-
-          <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs flex flex-col justify-between">
-            <div>
-              <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <FileSpreadsheet className="w-5 h-5 text-[#109878]" />
-                Sample ETL Templates
-              </h3>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Download pre-formatted CSV files to test schema validation, merging, and separate dataset isolation.
-              </p>
-              <div className="mt-5 space-y-3">
-                <button
-                  type="button"
-                  onClick={() => downloadSampleTemplate('sales')}
-                  className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-[#109878] flex items-center justify-between text-xs font-semibold text-slate-800 transition"
-                >
-                  <span>sample_sales_upload.csv</span>
-                  <Download className="w-4 h-4 text-[#109878]" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => downloadSampleTemplate('products')}
-                  className="w-full p-3.5 rounded-xl border border-slate-200 hover:border-[#109878] flex items-center justify-between text-xs font-semibold text-slate-800 transition"
-                >
-                  <span>sample_products_upload.csv</span>
-                  <Download className="w-4 h-4 text-[#109878]" />
+                  <Plus className="h-3.5 w-3.5" />
+                  New Dataset
                 </button>
               </div>
             </div>
 
-            <div className="mt-6 p-3.5 rounded-xl bg-slate-50 text-[11px] text-slate-600">
-              <strong>Conflict Protection:</strong> Duplicate invoice IDs are skipped during merge; invalid CSVs roll back automatically so existing data stays untouched.
+            {mode === 'merge' && activeDataset ? (
+              <div className="rounded-2xl border border-white/8 bg-[#141517]/70 px-4 py-2.5 text-xs text-[#b6bcc2]">
+                Merging into active dataset:{' '}
+                <span className="font-semibold text-emerald-300">{activeDataset.name}</span>
+                <span className="text-[#6e7681]"> ({activeDataset.products_count} SKUs · {activeDataset.sales_count} sales)</span>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#8b929a] mb-1.5">
+                    Dataset Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={datasetName}
+                    onChange={(e) => setDatasetName(e.target.value)}
+                    placeholder="e.g., Q1 2027 Retail"
+                    className="w-full rounded-xl border border-white/12 bg-[#141517] px-3.5 py-2.5 text-sm text-[#f1f3f5] placeholder-[#5a626b] focus:border-[#34d399] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#8b929a] mb-1.5">
+                    Description (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="Short note about this dataset"
+                    className="w-full rounded-xl border border-white/12 bg-[#141517] px-3.5 py-2.5 text-sm text-[#f1f3f5] placeholder-[#5a626b] focus:border-[#34d399] focus:outline-none"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Dataset Type Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                {
+                  id: 'sales',
+                  title: 'Sales Transactions',
+                  cols: 'transaction_id, sale_date, sku, quantity, unit_price',
+                },
+                {
+                  id: 'products',
+                  title: 'Product Catalog',
+                  cols: 'sku, product_name, category, purchase_price, selling_price',
+                },
+              ].map((opt) => {
+                const selected = datasetType === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setDatasetType(opt.id)}
+                    className={`rounded-2xl border p-4 text-left transition ${
+                      selected
+                        ? 'border-[#34d399]/60 bg-[#34d399]/10'
+                        : 'border-white/10 bg-[#141517]/60 hover:border-white/20'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-[#f1f3f5]">{opt.title}</span>
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          selected ? 'bg-[#34d399]' : 'bg-white/15'
+                        }`}
+                      />
+                    </div>
+                    <p className="mt-1.5 font-mono text-[11px] text-[#7c848d] leading-relaxed">
+                      {opt.cols}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* File Dropzone */}
+            <label className="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-[#141517]/60 px-6 py-8 text-center transition hover:border-[#34d399]/60 hover:bg-[#34d399]/[0.04]">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#34d399]/12 text-[#34d399] transition group-hover:scale-105">
+                {file ? <FileUp className="h-6 w-6" /> : <UploadCloud className="h-6 w-6" />}
+              </div>
+              <p className="text-sm font-semibold text-[#f1f3f5]">
+                {file ? file.name : 'Choose a CSV or Excel file to upload'}
+              </p>
+              <p className="mt-1 text-xs text-[#7c848d]">
+                {file
+                  ? `${(file.size / 1024).toFixed(1)} KB · Click to replace`
+                  : 'Supports .csv, .xlsx, and .xls files'}
+              </p>
+              <input
+                type="file"
+                accept=".csv,.xlsx,.xls"
+                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                className="hidden"
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={uploading}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#34d399] py-3 text-sm font-bold text-[#0b0f0d] hover:bg-[#2ec48d] disabled:opacity-50 transition shadow-[0_8px_20px_rgba(52,211,153,0.22)]"
+            >
+              <Sparkles className="h-4 w-4" />
+              {uploading
+                ? 'Running ETL Pipeline...'
+                : mode === 'new'
+                ? 'Create Dataset & Run ETL'
+                : `Merge into "${activeDataset?.name || 'Dataset'}"`}
+            </button>
+          </form>
+
+          {/* Right Sidebar: Templates & Pipeline Info */}
+          <div className="flex flex-col gap-5">
+            <div className="rounded-3xl border border-white/10 bg-[#1b1d20] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28)]">
+              <div className="flex items-center gap-2.5 mb-2">
+                <FileSpreadsheet className="h-4 w-4 text-[#34d399]" />
+                <h3 className="text-sm font-semibold text-[#f1f3f5]">Sample Templates</h3>
+              </div>
+              <p className="text-xs text-[#8b929a] leading-relaxed mb-4">
+                Download starter CSVs formatted with every required column to test uploads quickly.
+              </p>
+              <div className="space-y-2.5">
+                <button
+                  type="button"
+                  onClick={() => downloadSampleTemplate('sales')}
+                  className="w-full flex items-center justify-between rounded-xl border border-white/10 bg-[#141517] px-3.5 py-2.5 text-xs font-medium text-[#d0d5da] hover:border-[#34d399]/50 hover:text-white transition"
+                >
+                  <span>sample_sales_upload.csv</span>
+                  <Download className="h-3.5 w-3.5 text-[#34d399]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => downloadSampleTemplate('products')}
+                  className="w-full flex items-center justify-between rounded-xl border border-white/10 bg-[#141517] px-3.5 py-2.5 text-xs font-medium text-[#d0d5da] hover:border-[#34d399]/50 hover:text-white transition"
+                >
+                  <span>sample_products_upload.csv</span>
+                  <Download className="h-3.5 w-3.5 text-[#34d399]" />
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-white/10 bg-[#1b1d20] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28)] space-y-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6e7681]">
+                Safety &amp; Rollback
+              </h3>
+              <ul className="space-y-2.5 text-xs text-[#9ba1a6] leading-relaxed">
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#34d399] shrink-0" />
+                  <span>Duplicate invoice IDs are skipped during merge so totals never double-count.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-sky-400 shrink-0" />
+                  <span>Invalid files roll back automatically with no partial writes.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-amber-400 shrink-0" />
+                  <span>You can delete every dataset (including Default) and click <strong>Restore Default Dataset</strong> anytime.</span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
       )}
 
-      {/* Upload Result & Warnings */}
+      {/* Upload Execution Result */}
       {result && (
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs space-y-4">
+        <div className="rounded-3xl border border-emerald-400/30 bg-[#1b1d20] p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5 text-[#109878] font-bold">
-              <CheckCircle2 className="w-5 h-5" />
+            <div className="flex items-center gap-2 text-emerald-300 text-sm font-semibold">
+              <CheckCircle2 className="h-4 w-4" />
               <span>
-                ETL Completed — {result.filename} ({result.mode === 'new' ? 'New Dataset' : 'Merged'} into "{result.dataset_name}")
+                ETL Completed — {result.filename} ({result.mode === 'new' ? 'New Dataset' : 'Merged'} into &ldquo;{result.dataset_name}&rdquo;)
               </span>
             </div>
             {result.ml_recalculated && (
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-semibold text-[#109878]">
-                Analytics &amp; Forecasts Recalculated
+              <span className="rounded-full border border-emerald-400/30 bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                Analytics &amp; Forecasts Updated
               </span>
             )}
           </div>
 
           {result.warnings?.length > 0 && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 space-y-1">
+            <div className="rounded-2xl border border-amber-400/30 bg-amber-500/10 p-3.5 space-y-1">
               {result.warnings.map((w, idx) => (
-                <p key={idx} className="text-xs text-amber-900 flex items-start gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                <p key={idx} className="flex items-start gap-2 text-xs text-amber-200">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0 mt-0.5" />
                   <span>{w}</span>
                 </p>
               ))}
             </div>
           )}
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
             {Object.entries(result.etl_stats || {}).map(([k, v]) => (
-              <div key={k} className="p-3.5 rounded-xl bg-slate-50">
-                <div className="text-slate-500 capitalize">{k.replace(/_/g, ' ')}</div>
-                <div className="text-lg font-extrabold text-slate-900 mt-0.5">
+              <div key={k} className="rounded-2xl border border-white/8 bg-[#141517] p-3.5">
+                <div className="text-[#7c848d] capitalize">{k.replace(/_/g, ' ')}</div>
+                <div className="mt-1 text-lg font-bold text-[#f1f3f5]">
                   {typeof v === 'number' ? v.toLocaleString('en-IN') : String(v)}
                 </div>
               </div>
@@ -350,72 +466,120 @@ export default function DataUploadPage() {
         </div>
       )}
 
-      {/* Manage Saved Datasets */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs space-y-4">
-        <div className="flex items-center gap-2">
-          <Database className="w-5 h-5 text-[#109878]" />
-          <h3 className="text-base font-bold text-slate-900">Saved Datasets</h3>
+      {/* Saved Datasets Grid */}
+      <div className="rounded-3xl border border-white/10 bg-[#1b1d20] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28)] space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Database className="h-4 w-4 text-[#34d399]" />
+            <h2 className="text-sm font-semibold text-[#f1f3f5]">
+              Saved Datasets <span className="text-[#6e7681] font-normal">({datasets.length})</span>
+            </h2>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {datasets.map((ds) => {
-            const isActive = ds.id === activeDataset?.id;
-            const isConfirmDel = confirmDeleteId === ds.id;
-            const isConfirmRev = confirmRevertId === ds.id;
-            return (
-              <div
-                key={ds.id}
-                className={`rounded-xl border p-4 transition ${
-                  isActive ? 'border-[#109878] bg-emerald-50/30' : 'border-slate-200 bg-white'
-                }`}
+        {datasets.length === 0 ? (
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 bg-[#141517]/50 py-12 px-6 text-center">
+            <Database className="h-8 w-8 text-[#5a626b] mb-3" />
+            <h3 className="text-sm font-semibold text-[#f1f3f5]">No datasets loaded</h3>
+            <p className="mt-1 max-w-sm text-xs text-[#8b929a]">
+              The workspace is currently empty. Upload a CSV above as a new dataset or restore the original baseline dataset.
+            </p>
+            {canManage && (
+              <button
+                type="button"
+                disabled={restoringDefault}
+                onClick={handleRestoreDefault}
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#34d399] px-5 py-2 text-xs font-bold text-[#0b0f0d] hover:bg-[#2ec48d] disabled:opacity-50 transition"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900 truncate">{ds.name}</h4>
-                      {ds.is_default && (
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                          Baseline
-                        </span>
-                      )}
-                      {isActive && (
-                        <span className="rounded-full bg-[#109878] px-2 py-0.5 text-[10px] font-semibold text-white">
-                          Active
-                        </span>
-                      )}
+                <RotateCcw className="h-3.5 w-3.5" />
+                {restoringDefault ? 'Restoring...' : 'Restore Default Dataset'}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {datasets.map((ds) => {
+              const isActive = ds.id === activeDataset?.id;
+              const isConfirmDel = confirmDeleteId === ds.id;
+              const isConfirmRev = confirmRevertId === ds.id;
+              return (
+                <div
+                  key={ds.id}
+                  className={`rounded-2xl border p-4 transition ${
+                    isActive
+                      ? 'border-[#34d399]/50 bg-[#34d399]/[0.06]'
+                      : 'border-white/10 bg-[#141517]/70 hover:border-white/20'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-sm font-bold text-[#f1f3f5] truncate">{ds.name}</h3>
+                        {ds.is_default && (
+                          <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#b6bcc2]">
+                            Default
+                          </span>
+                        )}
+                        {isActive && (
+                          <span className="rounded-full bg-[#34d399]/20 border border-[#34d399]/40 px-2 py-0.5 text-[10px] font-semibold text-[#34d399]">
+                            Active
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-xs text-[#7c848d] truncate">
+                        {ds.description || 'No description'}
+                      </p>
+                      <p className="mt-2.5 text-[11px] font-medium text-[#b6bcc2]">
+                        {ds.products_count} SKUs · {ds.sales_count} sales · {formatINRCompact(ds.total_revenue)} revenue
+                      </p>
                     </div>
-                    <p className="text-xs text-slate-500 mt-1 truncate">
-                      {ds.description || 'No description'}
-                    </p>
-                    <p className="text-[11px] font-medium text-slate-600 mt-2">
-                      {ds.products_count} SKUs · {ds.sales_count} sales · {formatINRCompact(ds.total_revenue)} revenue
-                    </p>
+
+                    {!isActive && (
+                      <button
+                        type="button"
+                        onClick={() => switchDataset(ds.id)}
+                        className="shrink-0 rounded-full border border-white/15 px-3 py-1 text-[11px] font-semibold text-[#d0d5da] hover:border-[#34d399]/50 hover:text-[#34d399] transition"
+                      >
+                        Switch
+                      </button>
+                    )}
                   </div>
 
-                  {!isActive && (
-                    <button
-                      type="button"
-                      onClick={() => switchDataset(ds.id)}
-                      className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-[#109878] hover:text-[#109878] transition shrink-0"
-                    >
-                      Switch
-                    </button>
-                  )}
-                </div>
-
-                {canManage && (
-                  <div className="mt-3 pt-3 border-t border-slate-100">
-                    {ds.is_default ? (
-                      isConfirmRev ? (
+                  {canManage && (
+                    <div className="mt-3.5 pt-3 border-t border-white/8">
+                      {isConfirmDel ? (
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-amber-800 font-medium">
-                            Reset Default Dataset to original CSVs?
+                          <span className="text-[11px] text-rose-300 font-medium">
+                            Remove &ldquo;{ds.name}&rdquo; permanently?
+                          </span>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-[#d0d5da] hover:bg-white/5"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busyDsId === ds.id}
+                              onClick={() => handleDeleteDataset(ds)}
+                              className="rounded-full bg-rose-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                            >
+                              {busyDsId === ds.id ? 'Removing...' : 'Confirm'}
+                            </button>
+                          </div>
+                        </div>
+                      ) : isConfirmRev ? (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-amber-300 font-medium">
+                            Reset &ldquo;{ds.name}&rdquo; to original baseline CSVs?
                           </span>
                           <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               type="button"
                               onClick={() => setConfirmRevertId(null)}
-                              className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600"
+                              className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-[#d0d5da] hover:bg-white/5"
                             >
                               Cancel
                             </button>
@@ -423,61 +587,41 @@ export default function DataUploadPage() {
                               type="button"
                               disabled={busyDsId === ds.id}
                               onClick={() => handleRevertDataset(ds)}
-                              className="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-500 disabled:opacity-50"
+                              className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-500 disabled:opacity-50"
                             >
-                              {busyDsId === ds.id ? 'Reverting...' : 'Confirm Reset'}
+                              {busyDsId === ds.id ? 'Resetting...' : 'Confirm'}
                             </button>
                           </div>
                         </div>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmRevertId(ds.id)}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5" />
-                          Revert to Original State
-                        </button>
-                      )
-                    ) : isConfirmDel ? (
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] text-rose-700 font-medium">
-                          Delete "{ds.name}" and all its records?
-                        </span>
-                        <div className="flex items-center gap-1.5 shrink-0">
+                        <div className="flex items-center gap-4">
+                          {ds.is_default && (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmRevertId(ds.id)}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
+                            >
+                              <RotateCcw className="h-3.5 w-3.5" />
+                              Reset to Baseline
+                            </button>
+                          )}
                           <button
                             type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600"
+                            onClick={() => setConfirmDeleteId(ds.id)}
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-400 hover:text-rose-300 transition"
                           >
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyDsId === ds.id}
-                            onClick={() => handleDeleteDataset(ds)}
-                            className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
-                          >
-                            {busyDsId === ds.id ? 'Deleting...' : 'Confirm Delete'}
+                            <Trash2 className="h-3.5 w-3.5" />
+                            Remove Dataset
                           </button>
                         </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(ds.id)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Remove Dataset
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
