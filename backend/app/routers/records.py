@@ -1,3 +1,4 @@
+from app.services.risk_analyzer import build_risk_context, analyze_sale_risk
 import uuid
 from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -271,10 +272,13 @@ def list_sales(
 
     total = q.count()
     rows = q.order_by(SaleRecord.sale_date.desc(), SaleRecord.id.desc()).offset((page - 1) * page_size).limit(page_size).all()
-    return {
-        "items": [
-            {
-                "id": s.id,
+    _all_ds_sales = db.query(SaleRecord).filter(SaleRecord.dataset_id == ds.id).all()
+    _risk_ctx = build_risk_context(_all_ds_sales)
+    _items = []
+    for s in rows:
+        risk = analyze_sale_risk(s, _risk_ctx)
+        _items.append({
+            "id": s.id,
                 "transaction_id": s.transaction_id,
                 "sale_date": s.sale_date,
                 "sku": s.sku,
@@ -286,10 +290,15 @@ def list_sales(
                 "discount_pct": s.discount_pct,
                 "revenue": s.revenue,
                 "profit": s.profit,
-                "is_anomaly": bool(s.is_anomaly),
-            }
-            for s in rows
-        ],
+                "is_anomaly": bool(risk["is_anomaly"]),
+                "risk_level": risk["risk_level"],
+                "risk_score": risk["risk_score"],
+                "risk_reasons": risk["risk_reasons"],
+                "z_score": risk["z_score"],
+                "margin_pct": risk["margin_pct"],
+        })
+    return {
+        "items": _items,
         "total": total,
         "page": page,
         "page_size": page_size,
@@ -340,6 +349,9 @@ def record_sale(
         profit=profit,
         is_anomaly=0,
     )
+    _hist_sales = db.query(SaleRecord).filter(SaleRecord.dataset_id == ds.id).all()
+    _new_risk = analyze_sale_risk(sale, build_risk_context(_hist_sales))
+    sale.is_anomaly = _new_risk["is_anomaly"]
     db.add(sale)
     db.add(
         StockMovement(
