@@ -40,7 +40,7 @@ export default function DataUploadPage() {
   const [error, setError] = useState('');
   const [actionMsg, setActionMsg] = useState('');
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
-  const [confirmRevertId, setConfirmRevertId] = useState(null);
+  const [confirmResetAll, setConfirmResetAll] = useState(false);
   const [busyDsId, setBusyDsId] = useState(null);
 
   useEffect(() => {
@@ -166,7 +166,7 @@ export default function DataUploadPage() {
           <button
             type="button"
             disabled={restoringDefault}
-            onClick={handleRestoreDefault}
+            onClick={() => setConfirmResetAll(true)}
             className="inline-flex items-center gap-2 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-4 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 disabled:opacity-50 transition"
           >
             <RotateCcw className={`h-3.5 w-3.5 ${restoringDefault ? 'animate-spin' : ''}`} />
@@ -178,6 +178,40 @@ export default function DataUploadPage() {
           </button>
         )}
       </div>
+
+            {confirmResetAll && canManage && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-500/12 px-5 py-4 text-xs text-amber-100">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-amber-200">Confirm Full Reset to Saved Baseline State?</p>
+              <p className="mt-0.5 text-amber-100/80">
+                This will permanently remove all uploaded/custom datasets and restore the original Default Dataset (24 products, 1,642 sales).
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setConfirmResetAll(false)}
+              className="rounded-full border border-white/20 px-3.5 py-1.5 text-xs font-medium text-[#e2e8f0] hover:bg-white/10"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={restoringDefault}
+              onClick={async () => {
+                setConfirmResetAll(false);
+                await handleRestoreDefault();
+              }}
+              className="rounded-full bg-amber-500 px-4 py-1.5 text-xs font-bold text-[#0b0f0d] hover:bg-amber-400 disabled:opacity-50"
+            >
+              {restoringDefault ? 'Resetting...' : 'Yes, Reset Everything'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Status Alerts */}
       {actionMsg && (
@@ -263,7 +297,7 @@ export default function DataUploadPage() {
               <div className="rounded-2xl border border-white/8 bg-[#141517]/70 px-4 py-2.5 text-xs text-[#b6bcc2]">
                 Merging into active dataset:{' '}
                 <span className="font-semibold text-emerald-300">{activeDataset.name}</span>
-                <span className="text-[#6e7681]"> ({activeDataset.products_count} SKUs · {activeDataset.sales_count} sales)</span>
+                <span className="text-[#6e7681]"> ({activeDataset.products_count} SKUs Â· {activeDataset.sales_count} sales)</span>
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -347,7 +381,7 @@ export default function DataUploadPage() {
               </p>
               <p className="mt-1 text-xs text-[#7c848d]">
                 {file
-                  ? `${(file.size / 1024).toFixed(1)} KB · Click to replace`
+                  ? `${(file.size / 1024).toFixed(1)} KB Â· Click to replace`
                   : 'Supports .csv, .xlsx, and .xls files'}
               </p>
               <input
@@ -432,7 +466,7 @@ export default function DataUploadPage() {
             <div className="flex items-center gap-2 text-emerald-300 text-sm font-semibold">
               <CheckCircle2 className="h-4 w-4" />
               <span>
-                ETL Completed — {result.filename} ({result.mode === 'new' ? 'New Dataset' : 'Merged'} into &ldquo;{result.dataset_name}&rdquo;)
+                ETL Completed â€” {result.filename} ({result.mode === 'new' ? 'New Dataset' : 'Merged'} into &ldquo;{result.dataset_name}&rdquo;)
               </span>
             </div>
             {result.ml_recalculated && (
@@ -488,7 +522,7 @@ export default function DataUploadPage() {
               <button
                 type="button"
                 disabled={restoringDefault}
-                onClick={handleRestoreDefault}
+                onClick={() => setConfirmResetAll(true)}
                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#34d399] px-5 py-2 text-xs font-bold text-[#0b0f0d] hover:bg-[#2ec48d] disabled:opacity-50 transition"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
@@ -530,7 +564,7 @@ export default function DataUploadPage() {
                         {ds.description || 'No description'}
                       </p>
                       <p className="mt-2.5 text-[11px] font-medium text-[#b6bcc2]">
-                        {ds.products_count} SKUs · {ds.sales_count} sales · {formatINRCompact(ds.total_revenue)} revenue
+                        {ds.products_count} SKUs Â· {ds.sales_count} sales Â· {formatINRCompact(ds.total_revenue)} revenue
                       </p>
                     </div>
 
@@ -570,41 +604,9 @@ export default function DataUploadPage() {
                             </button>
                           </div>
                         </div>
-                      ) : isConfirmRev ? (
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] text-amber-300 font-medium">
-                            Reset &ldquo;{ds.name}&rdquo; to original baseline CSVs?
-                          </span>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => setConfirmRevertId(null)}
-                              className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] font-medium text-[#d0d5da] hover:bg-white/5"
-                            >
-                              Cancel
-                            </button>
-                            <button
-                              type="button"
-                              disabled={busyDsId === ds.id}
-                              onClick={() => handleRevertDataset(ds)}
-                              className="rounded-full bg-amber-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-amber-500 disabled:opacity-50"
-                            >
-                              {busyDsId === ds.id ? 'Resetting...' : 'Confirm'}
-                            </button>
-                          </div>
-                        </div>
                       ) : (
                         <div className="flex items-center gap-4">
-                          {ds.is_default && (
-                            <button
-                              type="button"
-                              onClick={() => setConfirmRevertId(ds.id)}
-                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 transition"
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                              Reset to Baseline
-                            </button>
-                          )}
+                          
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(ds.id)}

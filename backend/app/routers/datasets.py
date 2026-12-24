@@ -66,17 +66,31 @@ def create_dataset(
 
 @router.post("/restore-default")
 def restore_default_dataset(
+    wipe_all: bool = True,
     db: Session = Depends(get_db),
     _: User = Depends(require_roles("admin", "manager")),
 ):
+    removed_custom = 0
+    if wipe_all:
+        custom_ds = db.query(Dataset).filter(Dataset.is_default == False).all()
+        for c in custom_ds:
+            db.query(StockMovement).filter(StockMovement.dataset_id == c.id).delete()
+            db.query(SaleRecord).filter(SaleRecord.dataset_id == c.id).delete()
+            db.query(Product).filter(Product.dataset_id == c.id).delete()
+            db.delete(c)
+            removed_custom += 1
+        db.commit()
+
     ds = get_or_create_default_dataset(db)
     counts = load_baseline_into_dataset(db, ds.id)
     ds.last_ml_trained_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(ds)
+    extra = f" Removed {removed_custom} custom dataset(s)." if removed_custom else ""
     return {
         "status": "RESTORED",
-        "detail": f"Default Dataset restored ({counts['products']} products, {counts['sales']} sales).",
+        "removed_custom_datasets": removed_custom,
+        "detail": f"Workspace reset to Default Dataset ({counts['products']} products, {counts['sales']} sales).{extra}",
         "dataset": _serialize_dataset(db, ds),
         "counts": counts,
     }

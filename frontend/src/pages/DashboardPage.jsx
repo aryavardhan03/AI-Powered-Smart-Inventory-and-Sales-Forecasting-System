@@ -128,7 +128,7 @@ export default function DashboardPage() {
                   tickLine={false}
                 />
                 <YAxis
-                  tickFormatter={(v) => `₹${(v / 100000).toFixed(0)}L`}
+                  tickFormatter={(v) => `â‚¹${(v / 100000).toFixed(0)}L`}
                   tick={{ fill: '#64748b', fontSize: 12 }}
                   axisLine={false}
                   tickLine={false}
@@ -177,7 +177,7 @@ export default function DashboardPage() {
               </Link>
 
               <Link
-                to="/sales-history"
+                to="/sales"
                 className="flex items-center gap-3.5 p-4 rounded-xl bg-slate-50/90 hover:bg-emerald-50/60 border border-slate-100 transition"
               >
                 <div className="w-9 h-9 rounded-full bg-[#109878] text-white flex items-center justify-center shrink-0">
@@ -209,7 +209,7 @@ export default function DashboardPage() {
           </div>
 
           <Link
-            to="/ai-assistant"
+            to="/assistant"
             className="mt-5 w-full py-2.5 px-4 rounded-xl bg-[#111927] hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition"
           >
             <Sparkles className="w-4 h-4 text-emerald-400" />
@@ -244,7 +244,7 @@ export default function DashboardPage() {
                   <tr key={p.sku} className="hover:bg-slate-50/70">
                     <td className="py-2.5">
                       <div className="font-semibold text-slate-800">{p.product_name}</div>
-                      <div className="text-xs text-slate-400">{p.sku} • {p.category}</div>
+                      <div className="text-xs text-slate-400">{p.sku} â€¢ {p.category}</div>
                     </td>
                     <td className="py-2.5 text-right font-medium text-slate-700">{p.units_sold}</td>
                     <td className="py-2.5 text-right font-bold text-slate-900">
@@ -281,7 +281,7 @@ export default function DashboardPage() {
                   <tr key={item.sku} className="hover:bg-slate-50/70">
                     <td className="py-2.5">
                       <div className="font-semibold text-slate-800">{item.product_name}</div>
-                      <div className="text-xs text-slate-400">{item.sku} • {item.category}</div>
+                      <div className="text-xs text-slate-400">{item.sku} â€¢ {item.category}</div>
                     </td>
                     <td className="py-2.5 text-right font-semibold text-slate-800">
                       {item.stock_quantity} / {item.min_stock_level}

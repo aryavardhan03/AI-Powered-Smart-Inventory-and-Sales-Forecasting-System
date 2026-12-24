@@ -16,6 +16,9 @@ export default function SalesEntryPage() {
   const loadProducts = async () => {
     const { data } = await api.get('/api/records/products');
     setProducts(data.items);
+    if (data.items?.length && !data.items.some((p) => p.sku === sku)) {
+      setSku(data.items[0].sku);
+    }
   };
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export default function SalesEntryPage() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs">
+      <div id="record-sale" className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-2xs">
         <h2 className="text-lg font-bold text-slate-900">New Sales Order & Invoice</h2>
         <p className="text-xs text-slate-500 mt-0.5">
           Automatically deducts warehouse inventory and updates revenue analytics
@@ -70,7 +73,7 @@ export default function SalesEntryPage() {
             >
               {products.map((p) => (
                 <option key={p.sku} value={p.sku}>
-                  {p.sku} — {p.product_name} ({formatINR(p.selling_price)} • Stock: {p.stock_quantity})
+                  {p.sku} â€” {p.product_name} ({formatINR(p.selling_price)} â€¢ Stock: {p.stock_quantity})
                 </option>
               ))}
             </select>
@@ -143,7 +146,7 @@ export default function SalesEntryPage() {
                 <CheckCircle2 className="w-6 h-6 text-[#109878]" />
                 <div>
                   <div className="font-bold text-slate-900">Tax Invoice Generated</div>
-                  <div className="text-xs text-slate-500">{invoice.transaction_id} • {invoice.sale_date}</div>
+                  <div className="text-xs text-slate-500">{invoice.transaction_id} â€¢ {invoice.sale_date}</div>
                 </div>
               </div>
               <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
@@ -161,9 +164,9 @@ export default function SalesEntryPage() {
                 <span className="font-semibold text-slate-900">{invoice.product_name} ({invoice.sku})</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Quantity × Unit Price</span>
+                <span className="text-slate-500">Quantity Ã— Unit Price</span>
                 <span className="font-semibold text-slate-900">
-                  {invoice.quantity} × {formatINR(invoice.unit_price)}
+                  {invoice.quantity} Ã— {formatINR(invoice.unit_price)}
                 </span>
               </div>
               <div className="flex justify-between">

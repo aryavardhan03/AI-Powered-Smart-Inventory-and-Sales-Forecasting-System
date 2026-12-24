@@ -304,7 +304,7 @@ def record_sale(
     current_user: User = Depends(get_current_user),
     x_dataset_id: str | None = Depends(parse_dataset_header),
 ):
-    ds = get_active_dataset(db, x_dataset_header)
+    ds = get_active_dataset(db, x_dataset_id)
     prod = db.query(Product).filter(Product.dataset_id == ds.id, Product.sku == payload.sku.upper()).first()
     if not prod:
         raise HTTPException(status_code=404, detail="Product SKU not found in active dataset")

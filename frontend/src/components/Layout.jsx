@@ -123,6 +123,20 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+    useEffect(() => {
+    if (!location.hash) return;
+    const id = location.hash.replace('#', '');
+    const t = window.setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-[#34d399]', 'transition-all');
+        window.setTimeout(() => el.classList.remove('ring-2', 'ring-[#34d399]'), 2000);
+      }
+    }, 120);
+    return () => window.clearTimeout(t);
+  }, [location.pathname, location.hash]);
+
   const handleLogout = () => {
     logout();
     navigate('/login', { replace: true });
@@ -314,15 +328,6 @@ export default function Layout() {
                 <kbd className="hidden md:inline-flex items-center rounded-full border border-white/12 bg-[#1b1d20] px-1.5 py-0.5 text-[10px] font-medium text-[#7c848d]">
                   Ctrl K
                 </kbd>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/sales/new')}
-                className="bento-pill-btn py-1.5 px-3.5 text-xs hidden sm:inline-flex"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                New Sale
               </button>
 
               <span className="inline-flex items-center rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-[11px] font-semibold text-sky-300">
