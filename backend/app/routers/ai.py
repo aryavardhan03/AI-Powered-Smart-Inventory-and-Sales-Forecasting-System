@@ -19,12 +19,14 @@ def _db_frames(db: Session, dataset_id: int):
     prods = [
         {
             "sku": p.sku,
+            "barcode": p.barcode or "",
             "product_name": p.product_name,
             "category": p.category,
             "purchase_price": p.purchase_price,
             "selling_price": p.selling_price,
             "stock_quantity": p.stock_quantity,
             "min_stock_level": p.min_stock_level,
+            "supplier": p.supplier or "General Supplier",
         }
         for p in db.query(Product).filter(Product.dataset_id == dataset_id).all()
     ]
@@ -35,11 +37,14 @@ def _db_frames(db: Session, dataset_id: int):
             "sku": s.sku,
             "product_name": s.product_name,
             "category": s.category,
+            "customer_name": s.customer_name or "Walk-In Customer",
             "quantity": s.quantity,
             "unit_price": s.unit_price,
+            "discount_pct": s.discount_pct or 0.0,
+            "promotion": int(s.promotion or 0),
             "revenue": s.revenue,
             "profit": s.profit,
-            "is_anomaly": s.is_anomaly,
+            "is_anomaly": int(s.is_anomaly or 0),
         }
         for s in db.query(SaleRecord).filter(SaleRecord.dataset_id == dataset_id).all()
     ]
